@@ -89,13 +89,43 @@ public:
         return memory_allocated;
     }
 
+    std::pair<int, std::vector<T>> get_main_point_weighted() {
+        // Return the point(s) with the most connections
+        // direct connections = 3 pts, secondary connections = 2, tertiary connections = 1
+
+        // TODO 
+
+        std::vector<T> result;
+        int max_connections = 0;
+        return std::pair<int, std::vector<T>> (max_connections, result);
+    }
+
+   std::pair<int, std::vector<T>> get_main_point_unweighted() {
+        // Return the point(s) with the most connections
+        // Only connections in the point's array
+        std::vector<T> result;
+        int max_connections = 0;
+        for (auto const& point : points) {
+            int num_connections = point->connections.size();
+            if (num_connections > max_connections) {
+                // Replace result
+                result.clear();
+                max_connections = num_connections;
+                result.push_back(point->data);
+            } else if (num_connections == max_connections) {
+                // Add to result
+                result.push_back(point->data);
+            }
+        }
+        return std::pair<int, std::vector<T>> (max_connections, result);
+    }
+
     ~network() { // Will need to implement if memory is allocated
         for (auto const& i : points) {
             delete(i);
         }
         points.clear();
     }
-
 };
 
 int main() {
@@ -111,8 +141,14 @@ int main() {
     //int temp = 0;
     //std::cin >> temp;
     //n.print_point_connections(temp);
-    //n.print_all_connections();
+    n.print_all_connections();
     std::cout << "The network is " << n.get_size() << " bytes big.\n";
+    std::pair<int, std::vector<int>> data = n.get_main_point_unweighted();
+    std::cout << "The most important point(s) are ";
+    for (int num : data.second) {
+        std::cout << num << " ";
+    }
+    std::cout << "with " << data.first << " connections";
 
     return 0;
 }
