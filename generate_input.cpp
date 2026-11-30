@@ -36,6 +36,7 @@ int main(int argc, char* argv[]) {
         keys.push_back(temp);
 
         std::vector<int> points;
+        points.push_back(temp);
         for(int j = 0; j < num_connections - 1; j++) {
             while(std::find(points.begin(), points.end(), temp) != points.end()) {
                 temp = (rand() % max_num) + 1;

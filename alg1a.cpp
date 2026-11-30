@@ -89,16 +89,43 @@ public:
         return memory_allocated;
     }
 
+/*
     std::pair<int, std::vector<T>> get_main_point_weighted() {
         // Return the point(s) with the most connections
         // direct connections = 3 pts, secondary connections = 2, tertiary connections = 1
 
-        // TODO 
+        // TODO
+        // use unordered_map
+        // Go through points vector, add {key, num_connections} to the map for each point
+        // 3 points initially, or equally 1 point
+        // Then go through each of the connections' connections until there are only repeats
+        // or stop after the 3rd connection iteration
+        // find the max value in the map
+        std::unordered_map<T, int> num_connections;
+        for(auto const& point : points) {
+            std::vector<point<T>> repeat_points;
+            num_connections[point->data] = point->connections.size() * 3;
+            repeat_point.push_back(point->data);
+            for (auto const& con : point->connections) { // 3 pts
+                for (auto const& con2 : con->connections) { // 2 pts
+                    if (std::find(repeat_points.begin(), repeat_points.end(), *con2) == repeat_points.end()) { // Not a repeat
+                        num_connections[point->data] += 2;
+                        for (auto const& con3 : con2->connections) { // 1 pt
+ 
+                        }
+                    }
+                    
+                }
+            }
+            repeat_points.clear(); // Reset for next point
+        }
 
         std::vector<T> result;
         int max_connections = 0;
         return std::pair<int, std::vector<T>> (max_connections, result);
     }
+*/
+    
 
    std::pair<int, std::vector<T>> get_main_point_unweighted() {
         // Return the point(s) with the most connections
