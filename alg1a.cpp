@@ -89,7 +89,6 @@ public:
         return memory_allocated;
     }
 
-/*
     std::pair<int, std::vector<T>> get_main_point_weighted() {
         // Return the point(s) with the most connections
         // direct connections = 3 pts, secondary connections = 2, tertiary connections = 1
@@ -102,19 +101,23 @@ public:
         // or stop after the 3rd connection iteration
         // find the max value in the map
         std::unordered_map<T, int> num_connections;
-        for(auto const& point : points) {
-            std::vector<point<T>> repeat_points;
-            num_connections[point->data] = point->connections.size() * 3;
-            repeat_point.push_back(point->data);
-            for (auto const& con : point->connections) { // 3 pts
-                for (auto const& con2 : con->connections) { // 2 pts
-                    if (std::find(repeat_points.begin(), repeat_points.end(), *con2) == repeat_points.end()) { // Not a repeat
-                        num_connections[point->data] += 2;
-                        for (auto const& con3 : con2->connections) { // 1 pt
- 
+        for(auto const& p : points) { // each point
+            std::vector<point<T>*> repeat_points;
+            num_connections[p->data] = p->connections.size() * 3;
+            repeat_points.push_back(p);
+            for (auto const& con : p->connections) { // 3 pts; each connection
+                repeat_points.push_back(con);
+                for (auto const& con2 : con->connections) { // 2 pts; each of the connection's connections
+                    if (std::find(repeat_points.begin(), repeat_points.end(), con2) == repeat_points.end()) { // Not a repeat
+                        num_connections[p->data] += 2;
+                        repeat_points.push_back(con2);
+                        for (auto const& con3 : con2->connections) { // 1 pt; each of the connection's connection's connections
+                            if (std::find(repeat_points.begin(), repeat_points.end(), con3) == repeat_points.end()) {
+                                num_connections[p->data] += 1;
+                                repeat_points.push_back(con3);
+                            }
                         }
                     }
-                    
                 }
             }
             repeat_points.clear(); // Reset for next point
@@ -122,10 +125,17 @@ public:
 
         std::vector<T> result;
         int max_connections = 0;
+        for (auto const& n : num_connections) {
+            if (n.second > max_connections) {
+                result.clear();
+                max_connections = n.second;
+                result.push_back(n.first);
+            } else if (n.second == max_connections) {
+                result.push_back(n.first);
+            }
+        }
         return std::pair<int, std::vector<T>> (max_connections, result);
     }
-*/
-    
 
    std::pair<int, std::vector<T>> get_main_point_unweighted() {
         // Return the point(s) with the most connections
@@ -170,7 +180,7 @@ int main() {
     //n.print_point_connections(temp);
     n.print_all_connections();
     std::cout << "The network is " << n.get_size() << " bytes big.\n";
-    std::pair<int, std::vector<int>> data = n.get_main_point_unweighted();
+    std::pair<int, std::vector<int>> data = n.get_main_point_weighted();
     std::cout << "The most important point(s) are ";
     for (int num : data.second) {
         std::cout << num << " ";
