@@ -79,6 +79,11 @@ public:
         ofile.close();
     }
 
+    point<T>* get_point(T key) {
+        auto p = std::find_if(points.begin(), points.end(), [key](point<T>* point){return key == point->data;});
+        return p == points.end() ? NULL : *p;
+    }
+
     int get_size() {
         //include vector of points?
         std::size_t memory_allocated = 0;
@@ -92,14 +97,6 @@ public:
     std::pair<int, std::vector<T>> get_main_point_weighted() {
         // Return the point(s) with the most connections
         // direct connections = 3 pts, secondary connections = 2, tertiary connections = 1
-
-        // TODO
-        // use unordered_map
-        // Go through points vector, add {key, num_connections} to the map for each point
-        // 3 points initially, or equally 1 point
-        // Then go through each of the connections' connections until there are only repeats
-        // or stop after the 3rd connection iteration
-        // find the max value in the map
         std::unordered_map<T, int> num_connections;
         for(auto const& p : points) { // each point
             std::vector<point<T>*> repeat_points;
@@ -137,7 +134,7 @@ public:
         return std::pair<int, std::vector<T>> (max_connections, result);
     }
 
-   std::pair<int, std::vector<T>> get_main_point_unweighted() {
+    std::pair<int, std::vector<T>> get_main_point_unweighted() {
         // Return the point(s) with the most connections
         // Only connections in the point's array
         std::vector<T> result;
@@ -155,6 +152,30 @@ public:
             }
         }
         return std::pair<int, std::vector<T>> (max_connections, result);
+    }
+
+    std::pair<bool, int> point_distance(point<T>* A, point<T>* B, std::vector<point<T>*>& repeat_points) {
+        // Returns the minimum distance between 2 points, or -1 if they don't connect
+
+        if (A == B) return std::pair<bool, int> (true, 0);
+        repeat_points.push_back(A);
+        bool point_found = false;
+        int min_steps = -1;
+        for (auto const& p : A->connections) {
+            if (std::find(repeat_points.begin(), repeat_points.end(), p) == repeat_points.end()) {
+                //if not in repeat points
+                std::pair<bool, int> result = point_distance(p, B, repeat_points);
+                if (result.first) {
+                    result.first += 1;
+                    point_found = true;
+                    if (min_steps == -1 || result.first < min_steps) {
+                        min_steps = result.first;
+                    }
+                }
+            }
+        }
+
+        return std::pair<bool, int> (point_found, min_steps);
     }
 
     ~network() { // Will need to implement if memory is allocated
@@ -178,6 +199,7 @@ int main() {
     //int temp = 0;
     //std::cin >> temp;
     //n.print_point_connections(temp);
+    /*
     n.print_all_connections();
     std::cout << "The network is " << n.get_size() << " bytes big.\n";
     std::pair<int, std::vector<int>> data = n.get_main_point_weighted();
@@ -186,6 +208,9 @@ int main() {
         std::cout << num << " ";
     }
     std::cout << "with " << data.first << " connections";
+    */
+   std::vector<point<int>*> repeat_points;
+   std::cout << n.point_distance(n.get_point(94),n.get_point(91), repeat_points).second;
 
     return 0;
 }
