@@ -34,17 +34,18 @@ public:
             point<T>* p = repeat_key ? *find_key : new point(key);
                 
             while (line_stream >> temp) {
-                point<T>* p2 = new point(temp);
                 auto con = std::find_if(points.begin(), points.end(), [temp](point<T>* point){return temp == point->data;});
                 if (con != points.end()) { // if temp is already a key
                     // Add point key to con.connections
                     (*con)->connections.push_back(p);
+                    p->connections.push_back(*con);
                 } else {
                     // Create a new point and add key
+                    point<T>* p2 = new point(temp);      
                     p2->connections.push_back(p);
+                    p->connections.push_back(p2);
                     points.push_back(p2);
-                }
-                p->connections.push_back(p2);
+                }   
             }
             if (!repeat_key)
                 points.push_back(p);
@@ -165,15 +166,17 @@ public:
             if (std::find(repeat_points.begin(), repeat_points.end(), p) == repeat_points.end()) {
                 //if not in repeat points
                 std::pair<bool, int> result = point_distance(p, B, repeat_points);
+
                 if (result.first) {
-                    result.first += 1;
+                    result.second += 1;
                     point_found = true;
-                    if (min_steps == -1 || result.first < min_steps) {
-                        min_steps = result.first;
+                    if (min_steps == -1 || result.second < min_steps) {
+                        min_steps = result.second;
                     }
                 }
             }
         }
+        repeat_points.pop_back();
 
         return std::pair<bool, int> (point_found, min_steps);
     }
@@ -199,18 +202,18 @@ int main() {
     //int temp = 0;
     //std::cin >> temp;
     //n.print_point_connections(temp);
-    /*
-    n.print_all_connections();
-    std::cout << "The network is " << n.get_size() << " bytes big.\n";
-    std::pair<int, std::vector<int>> data = n.get_main_point_weighted();
-    std::cout << "The most important point(s) are ";
-    for (int num : data.second) {
-        std::cout << num << " ";
-    }
-    std::cout << "with " << data.first << " connections";
-    */
-   std::vector<point<int>*> repeat_points;
-   std::cout << n.point_distance(n.get_point(94),n.get_point(91), repeat_points).second;
+    
+    //n.print_all_connections();
+   // std::cout << "The network is " << n.get_size() << " bytes big.\n";
+   // std::pair<int, std::vector<int>> data = n.get_main_point_weighted();
+   // std::cout << "The most important point(s) are ";
+   // for (int num : data.second) {
+   //     std::cout << num << " ";
+   // }
+   // std::cout << "with " << data.first << " connections";
+    
+    std::vector<point<int>*> repeat_points;
+    std::cout << n.point_distance(n.get_point(94),n.get_point(91), repeat_points).second << '\n';
 
     return 0;
 }
