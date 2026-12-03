@@ -80,6 +80,20 @@ public:
         ofile.close();
     }
 
+    void add_point(point<T>* p) {
+        for (auto const& con : p->connections) {
+            con->connections.push_back(p);
+        }
+    }
+    
+    void remove_point(point<T>* p) {
+        for (auto const& con : p->connections) {
+            con->connections.erase(std::remove(con->connections.begin(), con->connections.end(), p), con->connections.end());
+            p->connections.erase(std::remove(p->connections.begin(), p->connections.end(), con), p->connections.end());
+        }
+        delete(p);
+    }
+
     point<T>* get_point(T key) {
         auto p = std::find_if(points.begin(), points.end(), [key](point<T>* point){return key == point->data;});
         return p == points.end() ? NULL : *p;
