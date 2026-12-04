@@ -99,6 +99,30 @@ public:
         return p == points.end() ? NULL : *p;
     }
 
+    void set_point(point<T>* p, std::vector<point<T>*> new_con) {
+        for (auto const& con : p->connections) {
+            con->connections.erase(std::remove(con->connections.begin(), con->connections.end(), p), con->connections.end());
+            p->connections.erase(std::remove(p->connections.begin(), p->connections.end(), con), p->connections.end());
+        }
+        for (auto const& con : new_con) {
+            con->connections.push_back(p);
+            p->connections.push_back(con);
+        }
+    }
+
+    void connect(point<T>* p1, point<T>* p2) {
+        auto con1 = std::find(p1->connections.begin(), p1->connections.end(), p2);
+        auto con2 = std::find(p2->connections.begin(), p2->connections.end(), p1);
+        if (con1 == p1->connections.end()) {
+            // Add p2 to p1
+            p1->connections.push_back(p2);
+        }
+        if (con2 == p2->connections.end()) {
+            // Add p1 to p2
+            p2->connections.push_back(p1);
+        }
+    }
+
     int get_size() {
         //include vector of points?
         std::size_t memory_allocated = 0;
