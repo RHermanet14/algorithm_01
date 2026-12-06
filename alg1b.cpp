@@ -55,6 +55,71 @@ public:
         }
         return size;
     }
+
+    std::pair<int, std::vector<T>> get_main_point_weighted() {
+        // Return the point(s) with the most connections
+        // direct connections = 3 pts, secondary connections = 2, tertiary connections = 1
+        std::unordered_map<T, int> num_connections;
+        std::vector<T> repeat_points;
+        for (auto const& key : map) {
+            num_connections[key.first] = key.second.size() * 3;
+            for(auto const& con : key.second) {
+                repeat_points.push_back(con);
+                for(auto const& con2 : map[con]) {
+                    if (std::find(repeat_points.begin(), repeat_points.end(), con2) == repeat_points.end()) { // Not a repeat
+                        num_connections[key.first] += 2;
+                        repeat_points.push_back(con2);
+                        for (auto const& con3 : map[con2]) { // 1 pt; each of the connection's connection's connections
+                            if (std::find(repeat_points.begin(), repeat_points.end(), con3) == repeat_points.end()) {
+                                num_connections[key.first] += 1;
+                                repeat_points.push_back(con3);
+                            }
+                        }
+                    }
+                }
+            }
+            repeat_points.clear(); // Reset for next point
+        }
+
+        std::vector<T> result;
+        int max_connections = 0;
+        for (auto const& n : num_connections) {
+            if (n.second > max_connections) {
+                result.clear();
+                max_connections = n.second;
+                result.push_back(n.first);
+            } else if (n.second == max_connections) {
+                result.push_back(n.first);
+            }
+        }
+        return std::pair<int, std::vector<T>> (max_connections, result);
+    }
+
+    std::pair<bool, int> point_distance(T A, T B, std::vector<T>& repeat_points) {
+        // Returns the minimum distance between 2 points, or -1 if they don't connect
+
+        if (A == B) return std::pair<bool, int> (true, 0);
+        repeat_points.push_back(A);
+        bool point_found = false;
+        int min_steps = -1;
+        for (auto const& p : map[A]) {
+            if (std::find(repeat_points.begin(), repeat_points.end(), p) == repeat_points.end()) {
+                //if not in repeat points
+                std::pair<bool, int> result = point_distance(p, B, repeat_points);
+
+                if (result.first) {
+                    result.second += 1;
+                    point_found = true;
+                    if (min_steps == -1 || result.second < min_steps) {
+                        min_steps = result.second;
+                    }
+                }
+            }
+        }
+        repeat_points.pop_back();
+
+        return std::pair<bool, int> (point_found, min_steps);
+    }
 };
 
 int main() {

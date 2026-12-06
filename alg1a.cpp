@@ -137,8 +137,8 @@ public:
         // Return the point(s) with the most connections
         // direct connections = 3 pts, secondary connections = 2, tertiary connections = 1
         std::unordered_map<T, int> num_connections;
-        for(auto const& p : points) { // each point
-            std::vector<point<T>*> repeat_points;
+        std::vector<point<T>*> repeat_points;
+        for(auto const& p : points) { // each point   
             num_connections[p->data] = p->connections.size() * 3;
             repeat_points.push_back(p);
             for (auto const& con : p->connections) { // 3 pts; each connection
